@@ -9,3 +9,7 @@ printf '%s\n' '{"version":1,"tenant":"demo-a","job_id":"O-1","order_id":"O-1","k
 ```
 
 Next: validated, authenticated domain-specific adapter contracts; no competing Collective coordination implementation. Real order processing and payments are out of scope until separate acceptance.
+
+## Neutral v2 fixture
+
+The worker also validates explicitly typed neutral shipment, pickup, reservation, digital-delivery or custom-preparation fixtures with unit and offer revision. Returns `validated_fixture`, not a declaration that an external operation happened. V1 is unchanged. The shared `src/fulfillment_v2.rs` must stay byte-identical to Agora's contract module; see its `contracts/worker-v2.md`. No new provider, transport or permission.

@@ -58,7 +58,27 @@ pub fn run_json(input: &[u8]) -> Result<String, String> {
     if input.len() > 65_536 {
         return Err("input exceeds limit".into());
     }
-    let job: Job = serde_json::from_slice(input).map_err(|_| "invalid job JSON".to_owned())?;
-    let receipt = prepare(job).map_err(str::to_owned)?;
-    serde_json::to_string(&receipt).map_err(|_| "receipt serialization error".into())
+    #[derive(Deserialize)]
+    struct VersionHeader {
+        version: u32,
+    }
+    let v: VersionHeader =
+        serde_json::from_slice(input).map_err(|_| "invalid job JSON".to_owned())?;
+    match v.version {
+        1 => {
+            let job: Job =
+                serde_json::from_slice(input).map_err(|_| "invalid job JSON".to_owned())?;
+            let receipt = prepare(job).map_err(str::to_owned)?;
+            serde_json::to_string(&receipt).map_err(|_| "receipt serialization error".into())
+        }
+        2 => {
+            let job: fulfillment_v2::Job =
+                serde_json::from_slice(input).map_err(|_| "invalid neutral job JSON".to_owned())?;
+            let receipt = job.validate_fixture().map_err(str::to_owned)?;
+            serde_json::to_string(&receipt).map_err(|_| "receipt serialization error".into())
+        }
+        _ => Err("unsupported contract version".into()),
+    }
 }
+
+pub mod fulfillment_v2;
